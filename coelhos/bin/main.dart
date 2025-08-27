@@ -1,57 +1,40 @@
-import 'package:args/args.dart';
+// ESW 4°A
+// Exercício Simulação com Coelhos
+// Autor: Pedro Vinicius Leite Lima de Oliveira
+// RA: 151638-2023
 
-const String version = '0.0.1';
 
-ArgParser buildParser() {
-  return ArgParser()
-    ..addFlag(
-      'help',
-      abbr: 'h',
-      negatable: false,
-      help: 'Print this usage information.',
-    )
-    ..addFlag(
-      'verbose',
-      abbr: 'v',
-      negatable: false,
-      help: 'Show additional command output.',
-    )
-    ..addFlag('version', negatable: false, help: 'Print the tool version.');
-}
+void main() {
 
-void printUsage(ArgParser argParser) {
-  print('Usage: dart coelhos.dart <flags> [arguments]');
-  print(argParser.usage);
-}
+  // Inicio do experimento
+  int mes = 0;
+  double coelhosAdultos = 2;
+  double coelhosJovens = 0;
 
-void main(List<String> arguments) {
-  final ArgParser argParser = buildParser();
-  try {
-    final ArgResults results = argParser.parse(arguments);
-    bool verbose = false;
+  print('Início do experimento: População de coelhos: ${coelhosJovens + coelhosAdultos}, Jovens $coelhosJovens, Adultos $coelhosAdultos');
 
-    // Process the parsed arguments.
-    if (results.flag('help')) {
-      printUsage(argParser);
-      return;
-    }
-    if (results.flag('version')) {
-      print('coelhos version: $version');
-      return;
-    }
-    if (results.flag('verbose')) {
-      verbose = true;
+  for (mes = 1; mes <= 24; mes++) {
+
+    if (mes > 12) {
+      // Reduzindo a população em 75% (mantendo apenas 25%), 
+      // ou seja, pegamos 1/4 da quantidade original de coelhos adultos e jovens
+      coelhosAdultos = (coelhosAdultos ~/ 4).toDouble();
+      coelhosJovens = (coelhosJovens ~/ 4).toDouble();
     }
 
-    // Act on the arguments provided.
-    print('Positional arguments: ${results.rest}');
-    if (verbose) {
-      print('[VERBOSE] All arguments: ${results.arguments}');
+    // Jovens viram adultos
+    coelhosAdultos += coelhosJovens;
+    coelhosJovens = 0;
+
+    // Adultos geram novos jovens
+    coelhosJovens += coelhosAdultos;
+
+    final total = coelhosJovens + coelhosAdultos;
+
+    if (mes <= 12) {
+      print('Fim do Mês $mes: População de coelhos: $total, Jovens $coelhosJovens, Adultos $coelhosAdultos');
+    } else {
+      print('Fim do Mês $mes (com predador): População de coelhos: $total, Jovens $coelhosJovens, Adultos $coelhosAdultos');
     }
-  } on FormatException catch (e) {
-    // Print usage information if an invalid argument was provided.
-    print(e.message);
-    print('');
-    printUsage(argParser);
   }
 }
